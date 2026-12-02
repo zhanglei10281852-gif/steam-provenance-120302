@@ -1,0 +1,113 @@
+{
+  "sources": {
+    "R": {
+      "factorKgPerMJ": [
+        0.01,
+        0.012
+      ],
+      "maxKgS": 8
+    },
+    "F": {
+      "factorKgPerMJ": [
+        0.11,
+        0.13
+      ],
+      "maxKgS": 11
+    },
+    "BK": {
+      "factorKgPerMJ": [
+        0.014,
+        0.018
+      ],
+      "maxKgS": 3,
+      "certifiableMJ": 75
+    }
+  },
+  "pipes": {
+    "M": {
+      "from": [
+        "R",
+        "F",
+        "BK"
+      ],
+      "travelS": [
+        8,
+        17
+      ],
+      "maxKgS": 12
+    },
+    "D4": {
+      "parent": "M",
+      "travelS": [
+        5,
+        8
+      ],
+      "minPressureBar": 4.8
+    },
+    "D5": {
+      "parent": "M",
+      "travelS": [
+        11,
+        14
+      ],
+      "minPressureBar": 5.1
+    },
+    "D6": {
+      "from": [
+        "F"
+      ],
+      "travelS": [
+        8,
+        10
+      ],
+      "minPressureBar": 4.6
+    }
+  },
+  "grades": {
+    "S": {
+      "minTempC": 151,
+      "minPressureBar": 5,
+      "netEnthalpyMJPerKg": [
+        2.0,
+        2.2
+      ]
+    },
+    "L": {
+      "minTempC": 142,
+      "minPressureBar": 4.7,
+      "netEnthalpyMJPerKg": [
+        1.9,
+        2.1
+      ]
+    }
+  },
+  "district": {
+    "week": "W7",
+    "thresholdKgPerMJ": 0.03,
+    "records": {
+      "A7": {
+        "line": "D4",
+        "from": 120,
+        "to": 182,
+        "minKgS": 5,
+        "grade": "L",
+        "claimMJ": 86
+      },
+      "B8": {
+        "line": "D5",
+        "from": 155,
+        "to": 245,
+        "minKgS": 5,
+        "grade": "S",
+        "claimMJ": 56
+      },
+      "C9": {
+        "line": "D6",
+        "from": 166,
+        "to": 222,
+        "minKgS": 2,
+        "grade": "L"
+      }
+    }
+  }
+}

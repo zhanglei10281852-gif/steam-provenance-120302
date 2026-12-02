@@ -1,0 +1,208 @@
+{
+  "events": [
+    {
+      "receivedAt": 80,
+      "device": "R",
+      "type": "delivery",
+      "payload": {
+        "id": "r0",
+        "from": 71,
+        "to": 77,
+        "massKg": [
+          33,
+          39
+        ],
+        "profile": "p1"
+      }
+    },
+    {
+      "receivedAt": 111,
+      "device": "F",
+      "type": "delivery",
+      "payload": {
+        "id": "f0",
+        "from": 92,
+        "to": 108,
+        "massKg": [
+          89,
+          95
+        ],
+        "profile": "p4"
+      }
+    },
+    {
+      "receivedAt": 127,
+      "device": "D4",
+      "type": "flow",
+      "payload": {
+        "id": "d41",
+        "from": 120,
+        "to": 125,
+        "kgS": [
+          5,
+          6
+        ],
+        "pBar": [
+          4.9,
+          5.2
+        ],
+        "tempC": [
+          145,
+          152
+        ]
+      }
+    },
+    {
+      "receivedAt": 133,
+      "device": "D4",
+      "type": "adoption",
+      "payload": {
+        "order": "A7",
+        "state": "flowing",
+        "at": 125
+      }
+    },
+    {
+      "receivedAt": 141,
+      "device": "R",
+      "type": "delivery",
+      "payload": {
+        "id": "r7",
+        "from": 105,
+        "to": 129,
+        "massKg": [
+          67,
+          70
+        ],
+        "profile": "p1"
+      }
+    },
+    {
+      "receivedAt": 147,
+      "device": "V4",
+      "type": "position",
+      "payload": {
+        "cmd": "x7",
+        "state": "moving",
+        "at": 146,
+        "boot": "v9"
+      }
+    },
+    {
+      "receivedAt": 152,
+      "device": "M",
+      "type": "flow",
+      "payload": {
+        "id": "m8",
+        "from": 140,
+        "to": 150,
+        "kgS": [
+          9,
+          10
+        ],
+        "pBar": [
+          5.2,
+          5.6
+        ],
+        "tempC": [
+          151,
+          154
+        ]
+      }
+    },
+    {
+      "receivedAt": 160,
+      "device": "accounts",
+      "type": "consumption",
+      "payload": {
+        "voucher": "V-A",
+        "order": "A7",
+        "claimMJ": 86,
+        "at": 157,
+        "source": "r7"
+      }
+    },
+    {
+      "receivedAt": 173,
+      "device": "R",
+      "type": "delivery",
+      "payload": {
+        "id": "r7c",
+        "replaces": "r7",
+        "from": 105,
+        "to": 129,
+        "massKg": [
+          32,
+          37
+        ],
+        "profile": "cal2"
+      }
+    },
+    {
+      "receivedAt": 179,
+      "device": "V4",
+      "type": "position",
+      "payload": {
+        "cmd": "x5",
+        "state": "closed",
+        "at": 97,
+        "boot": "v8"
+      }
+    },
+    {
+      "receivedAt": 183,
+      "device": "D6",
+      "type": "flow",
+      "payload": {
+        "id": "d61",
+        "from": 174,
+        "to": 180,
+        "kgS": [
+          3,
+          4
+        ],
+        "pBar": [
+          4.8,
+          5.1
+        ],
+        "tempC": [
+          143,
+          148
+        ]
+      }
+    },
+    {
+      "receivedAt": 189,
+      "device": "V4",
+      "type": "position",
+      "payload": {
+        "cmd": "x7",
+        "state": "closed",
+        "at": 186,
+        "boot": "v9"
+      }
+    },
+    {
+      "receivedAt": 203,
+      "device": "D5",
+      "type": "flow",
+      "payload": {
+        "id": "d51",
+        "from": 193,
+        "to": 201,
+        "kgS": [
+          5,
+          7
+        ],
+        "pBar": [
+          5.2,
+          5.6
+        ],
+        "tempC": [
+          152,
+          156
+        ]
+      }
+    }
+  ]
+}
