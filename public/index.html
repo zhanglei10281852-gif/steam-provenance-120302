@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>园区供汽与低碳热份额联调面板</title>
+<style>
+  :root { --bg:#0f1420; --panel:#182032; --line:#2a3550; --txt:#e6ebf5; --muted:#93a0bd; --ok:#3ddc97; --warn:#ffcc66; --bad:#ff6b6b; --accent:#5b8cff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.55 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--txt); }
+  header { padding:14px 22px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:#121a2b; position:sticky; top:0; z-index:5; }
+  header h1 { font-size:17px; margin:0 12px 0 0; font-weight:700; }
+  header .meta { color:var(--muted); font-size:12px; }
+  main { padding:18px 22px 60px; max-width:1280px; margin:0 auto; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(380px,1fr)); gap:16px; }
+  section.card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:16px; }
+  h2 { font-size:14px; margin:0 0 10px; color:#cdd8f2; letter-spacing:.5px; }
+  h3 { font-size:13px; margin:14px 0 6px; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th,td { text-align:left; padding:5px 7px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; white-space:nowrap; }
+  code { background:#0c1220; border:1px solid var(--line); border-radius:5px; padding:1px 5px; font-size:12px; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:11.5px; border:1px solid var(--line); white-space:nowrap; }
+  .ok { color:var(--ok); border-color:rgba(61,220,151,.4); } .warn { color:var(--warn); border-color:rgba(255,204,102,.4); } .bad { color:var(--bad); border-color:rgba(255,107,107,.4); }
+  .muted { color:var(--muted); }
+  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:7px 14px; font-size:13px; cursor:pointer; }
+  button.ghost { background:transparent; border:1px solid var(--line); color:var(--txt); }
+  button:disabled { opacity:.5; cursor:wait; }
+  form.ops { display:flex; flex-wrap:wrap; gap:8px; align-items:end; }
+  label { font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:3px; }
+  input,select { background:#0c1220; color:var(--txt); border:1px solid var(--line); border-radius:7px; padding:6px 8px; font-size:13px; min-width:110px; }
+  pre.out { background:#0a0f1c; border:1px solid var(--line); border-radius:8px; padding:10px; max-height:340px; overflow:auto; font-size:12px; white-space:pre-wrap; word-break:break-all; margin:8px 0 0; }
+  .inv li { list-style:none; margin:3px 0; } .inv { padding:0; margin:0; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; }
+  .dot.g { background:var(--ok); } .dot.r { background:var(--bad); }
+  .timeline { font-size:12.5px; } .timeline div { padding:3px 0; border-bottom:1px dashed var(--line); }
+  .toast { position:fixed; right:18px; bottom:18px; background:#22304d; border:1px solid var(--accent); border-radius:10px; padding:10px 16px; max-width:420px; display:none; z-index:9; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .full { grid-column:1/-1; }
+  details { margin-top:8px; } summary { cursor:pointer; color:#bcd0ff; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>园区供汽与低碳热份额 · 本地联调面板</h1>
+  <span class="meta" id="clock">场景时间 —</span>
+  <span class="meta" id="counts"></span>
+  <span style="flex:1"></span>
+  <button class="ghost" id="refresh">刷新状态</button>
+  <button id="narrative">运行完整剧情仿真</button>
+</header>
+<main>
+  <div class="grid">
+    <section class="card">
+      <h2>客户订单 · 真实送达见证</h2>
+      <div id="orders">加载中…</div>
+    </section>
+    <section class="card">
+      <h2>阀门反馈 · boot 代际与复位</h2>
+      <div id="valves">加载中…</div>
+    </section>
+
+    <section class="card">
+      <h2>碳账户 · 凭据 / 核发 / 账差 / 保留池</h2>
+      <div id="carbon">加载中…</div>
+    </section>
+    <section class="card">
+      <h2>批次与更正链（原样保留补报）</h2>
+      <div id="batches">加载中…</div>
+    </section>
+
+    <section class="card full">
+      <h2>值班操作（对当前种子运行时生效）</h2>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+        <form class="ops" id="claimForm">
+          <label>订单<select name="order"><option>B8</option><option>A7</option><option>C9</option></select></label>
+          <label>认领 MJ<input name="mj" type="number" value="56" min="1"></label>
+          <label>场景时间<input name="at" type="number" value="205"></label>
+          <button type="submit">提交认领申请</button>
+        </form>
+        <form class="ops" id="settleForm">
+          <label>凭据<input name="voucher" value="V-A"></label>
+          <label>处理方式<select name="choice"><option value="makeup">补配（需原厂认可+余额）</option><option value="adjust">按较低份额办账差</option></select></label>
+          <label>认可人<input name="approvedBy" value="A7-值班主管"></label>
+          <label>时间<input name="at" type="number" value="209"></label>
+          <button type="submit">办理更正结算</button>
+        </form>
+        <form class="ops" id="planForm">
+          <label>阀门<select name="device"><option>V5</option><option>V4</option></select></label>
+          <label>目标<select name="target"><option value="open">open</option><option value="closed">closed</option></select></label>
+          <label>命令号<input name="cmdId" value="k1"></label>
+          <label>发出时间<input name="issuedAt" type="number" value="220"></label>
+          <button type="submit">切换安全规划</button>
+        </form>
+      </div>
+      <pre class="out" id="actionOut" hidden></pre>
+    </section>
+
+    <section class="card full" id="narrativeCard" hidden>
+      <h2>完整剧情报告（确定性仿真：13 条随仓来件 + 8 条合成设备动作）</h2>
+      <div class="row" id="invRow"></div>
+      <div class="grid" style="margin-top:10px">
+        <div>
+          <h3>剧情时间线</h3>
+          <div class="timeline" id="timeline"></div>
+        </div>
+        <div>
+          <h3>A7 更正结算 / 切换结论</h3>
+          <pre class="out" id="narrativeSummary" style="max-height:420px"></pre>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s)
+const esc = (v) => String(v ?? '—').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+const fmtR = (r) => Array.isArray(r) ? `${r[0]}~${r[1]}` : esc(r)
+function toast(msg, bad) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; t.style.borderColor = bad ? 'var(--bad)' : 'var(--accent)'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 4200) }
+async function api(path, body) {
+  const res = await fetch(path, body ? { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body) } : undefined)
+  const data = await res.json().catch(() => ({ error: '非 JSON 响应' }))
+  if (!res.ok) throw new Error(data.error || res.status)
+  return data
+}
+function pill(status) {
+  const cls = status === 'guaranteed' || status === 'approved' || status === 'go' || status === 'changed' || status === 'ok' ? 'ok'
+    : status === 'overlap' || status === 'pending-evidence' || status === 'hold' || status === 'ready-with-conditions' || status === 'range' || status === 'warn' ? 'warn' : 'bad'
+  return `<span class="pill ${cls}">${esc(status)}</span>`
+}
+
+async function refresh() {
+  try {
+    const s = await api('/api/state')
+    $('#clock').textContent = `场景时间 now=${s.now}s`
+    $('#counts').textContent = `来件 ${s.counts.events} · 表计 ${s.counts.readings} · 批次 ${s.counts.batches} · 请求 ${s.counts.requests}`
+    renderOrders(s)
+    renderValves(s)
+    renderCarbon(s)
+    renderBatches(s)
+  } catch (e) { toast('状态加载失败：' + e.message, true) }
+}
+
+function renderOrders(s) {
+  const lines = ['D4','D5','D6']
+  let html = '<table><tr><th>订单</th><th>支线/品级</th><th>合同窗口</th><th>min流量</th><th>到厂见证</th><th>表计区间与符合性</th></tr>'
+  for (const o of s.effectiveOrders) {
+    const rs = s.readings.filter((r) => r.device === o.line && r.from >= o.from - 40 && r.to <= o.to + 40)
+    const witnessAt = s.adoptions.filter((a) => a.order === o.id).map((a) => a.at)
+    const wTimes = rs.map((r) => r.to).concat(witnessAt)
+    html += `<tr><td><b>${o.id}</b>${o.claimMJ ? `<br><span class="muted">认领 ${o.claimMJ} MJ</span>` : ''}${s.overrides[o.id] ? '<br><span class="pill warn">改约生效</span>' : ''}</td>
+      <td>${o.line} / ${o.grade}<br><span class="muted">压力下限 ${Math.max(s.site?.grades?.[o.grade]?.minPressureBar ?? 0, 0)}</span></td>
+      <td>[${o.from}, ${o.to}]</td><td>${o.minKgS} kg/s</td>
+      <td>${wTimes.length ? Math.min(...wTimes) + ' ~ ' + Math.max(...wTimes) + 's' : '—'}</td>
+      <td>${rs.map((r) => `<div><code>${r.id}</code> [${r.from},${r.to}] 流${fmtR(r.kgS)} 压${fmtR(r.pBar)} 温${fmtR(r.tempC)}</div>`).join('') || '<span class="muted">无</span>'}
+        ${s.adoptions.filter((a) => a.order === o.id).map((a) => `<div>adoption ${a.state} @${a.at}</div>`).join('')}</td></tr>`
+  }
+  html += '</table>'
+  $('#orders').innerHTML = html
+}
+
+function renderValves(s) {
+  let html = ''
+  for (const [d, v] of Object.entries(s.valves)) {
+    html += `<h3>${d} <span class="pill ok">latestBoot ${esc(v.latestBoot)}</span></h3>`
+    html += `<div>当前：<code>${esc(v.current?.state)}</code> @${esc(v.current?.at)}s cmd=${esc(v.current?.cmd)} boot=${esc(v.current?.boot)}（recv@${esc(v.current?.receivedAt)}）</div>`
+    html += `<details open><summary>全部反馈 ${v.frames.length} 帧 / 旧代际留存 ${v.stale.length}</summary><table><tr><th>cmd</th><th>state</th><th>at</th><th>boot</th><th>receivedAt</th></tr>`
+    for (const f of v.frames) html += `<tr><td>${esc(f.cmd)}</td><td>${esc(f.state)}</td><td>${f.at}</td><td>${esc(f.boot)}</td><td>${f.receivedAt}</td></tr>`
+    for (const st of v.stale) html += `<tr style="color:var(--warn)"><td>${esc(st.cmd)}</td><td>${esc(st.state)}</td><td>${st.at}</td><td>${esc(st.boot)}</td><td>${st.receivedAt}（${esc(st.reason)}）</td></tr>`
+    html += '</table></details>'
+  }
+  $('#valves').innerHTML = html
+}
+
+function renderCarbon(s) {
+  const c = s.ledger
+  let html = '<table><tr><th>类型</th><th>对象</th><th>金额/数量</th><th>来源/依据</th><th>时间/认可</th></tr>'
+  for (const v of c.vouchers) html += `<tr><td>凭据(已消耗)</td><td>${v.id} → ${v.order}</td><td>${v.claimMJ} MJ</td><td>批次 ${v.sourceBatch}</td><td>@${v.at} recv@${v.receivedAt}</td></tr>`
+  for (const a of c.allocations) html += `<tr><td>核发 ${esc(a.kind)}</td><td>${a.id} → ${a.order}</td><td><b>${a.mj} MJ</b></td><td>${a.sourceKind === 'batch' ? `批次 ${a.batchId}(${a.source}) 保守证 ${a.provableMJ}MJ` : `池 ${a.poolId}(${a.source})`}</td><td>@${a.at}${a.approvedBy ? ' / ' + esc(a.approvedBy) : ''}</td></tr>`
+  for (const a of c.adjustments) html += `<tr><td>账差 ${esc(a.kind)}</td><td>${a.id} → ${a.order}</td><td style="color:var(--warn)">${a.deltaMJ} MJ</td><td>基准 ${a.basisBatch}${a.makeupAllocationId ? ' / 补配 ' + a.makeupAllocationId : ''}</td><td>@${a.at} / ${esc(a.approvedBy)}</td></tr>`
+  html += '</table>'
+  html += '<h3>保留量池与订单余额</h3><table><tr><th>池</th><th>总额</th><th>已配</th><th>剩余</th></tr>'
+  for (const [id, p] of Object.entries(c.reservePools)) html += `<tr><td>${id}(${p.source})</td><td>${p.totalMJ}</td><td>${p.allocatedMJ}</td><td><b>${p.remainingMJ}</b> MJ</td></tr>`
+  html += '</table><table style="margin-top:6px"><tr><th>订单</th><th>凭据</th><th>核发</th><th>账差</th><th>认可合计</th></tr>'
+  for (const b of c.balances) html += `<tr><td>${b.orderId}</td><td>${b.voucherConsumedMJ}</td><td>${b.allocationMJ}</td><td>${b.adjustmentMJ}</td><td><b>${b.recognizedMJ} MJ</b></td></tr>`
+  html += '</table>'
+  $('#carbon').innerHTML = html
+}
+
+function renderBatches(s) {
+  let html = '<table><tr><th>id</th><th>热源</th><th>生产区间</th><th>质量 kg</th><th>profile</th><th>更正链</th><th>收件</th></tr>'
+  for (const b of s.batches) {
+    const link = b.replaces ? `更正自 <code>${b.replaces}</code>` : b.supersededBy ? `已被 <code>${b.supersededBy}</code> 更正` : '—'
+    html += `<tr${b.synthetic ? ' style="color:#bcd0ff"' : ''}><td><code>${b.id}</code>${b.synthetic ? ' <span class="pill">仿真</span>' : ''}</td><td>${b.source}</td><td>[${b.from},${b.to}]</td><td>${fmtR(b.massKg)}</td><td>${esc(b.profile)}</td><td>${link}</td><td>${b.receivedAt}</td></tr>`
+  }
+  html += '</table><p class="muted" style="font-size:12px">原始 13 条来件与全部补报/重送均保留在 <code>/api/state.rawEvents</code>。</p>'
+  $('#batches').innerHTML = html
+}
+
+function showOut(obj) { const el = $('#actionOut'); el.hidden = false; el.textContent = JSON.stringify(obj, null, 2) }
+
+$('#refresh').addEventListener('click', refresh)
+$('#narrative').addEventListener('click', async (e) => {
+  const btn = e.currentTarget; btn.disabled = true; btn.textContent = '仿真运行中…'
+  try {
+    const r = await api('/api/sim/narrative', {})
+    $('#narrativeCard').hidden = false
+    $('#invRow').innerHTML = '<ul class="inv">' + Object.entries(r.invariants).map(([k, v]) => `<li><span class="dot ${v ? 'g' : 'r'}"></span><code>${esc(k)}</code>：${v ? '成立' : '不成立'}</li>`).join('') + '</ul>'
+    $('#timeline').innerHTML = r.steps.map((st) => `<div><b>t=${st.t}</b> ${esc(st.title)}</div>`).join('')
+    const s = r.settlementA7, sw = r.switchDrill
+    $('#narrativeSummary').textContent =
+      `A7 更正前：${s.preCorrection.claimMJ} MJ 按 r7 入账（保守支持 ${s.preCorrection.provableLowerMJ} MJ）\n` +
+      `A7 更正后 r7c：热量 ${s.postCorrection.heatRangeMJ[0]}~${s.postCorrection.heatRangeMJ[1]} MJ，较低可证明份额 ${s.postCorrection.provableLowerMJ} MJ，账差 ${s.differenceMJ} MJ\n` +
+      `B8：${r.b8Request.status} / ${r.b8Request.adjudication.decision} / ${JSON.stringify(r.b8Request.adjudication.allocatedAgainst)}（受理 ${r.b8Request.acceptedAt}s，见证 ${r.b8Request.adjudication.witnessedAt}s）\n` +
+      `C9 改约：${r.c9ChangeRequest.status} → 窗口 [${r.c9ChangeRequest.adjudication.proposed.from},${r.c9ChangeRequest.adjudication.proposed.to}]\n` +
+      `切换 V5 确认前：${sw.beforeConfirmation.decision}；确认后：${sw.afterConfirmation.decision}（BK 叠加限流 ${sw.afterConfirmation.constraints.find((c) => c.code === 'backup-throttled-by-header')?.allowedAddKgS ?? sw.afterConfirmation.additiveHeadroom ?? '—'} kg/s）\n` +
+      `BK 池剩余：${r.carbon.reservePools['BK-CERT'].remainingMJ} MJ；A7 余额 ${r.carbon.balances.find((b) => b.orderId === 'A7').recognizedMJ} MJ；B8 余额 ${r.carbon.balances.find((b) => b.orderId === 'B8').recognizedMJ} MJ`
+    toast('剧情仿真完成，全部不变量 ' + (Object.values(r.invariants).every(Boolean) ? '成立' : '存在失败'))
+    $('#narrativeCard').scrollIntoView({ behavior: 'smooth' })
+  } catch (e) { toast('剧情运行失败：' + e.message, true) } finally { btn.disabled = false; btn.textContent = '运行完整剧情仿真' }
+})
+
+$('#claimForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); const f = e.target
+  try {
+    const r = await api('/api/requests', { kind: 'claim', order: f.order.value, detail: { claimMJ: Number(f.mj.value) }, at: Number(f.at.value) })
+    showOut(r); toast(`认领申请已受理：${r.id} → ${r.status}（${r.adjudication?.decision ?? ''}）`); refresh()
+  } catch (err) { showOut({ error: err.message }); toast(err.message, true) }
+})
+$('#settleForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); const f = e.target
+  try {
+    const r = await api('/api/settle', { voucherId: f.voucher.value, choice: f.choice.value, approvedBy: f.approvedBy.value, at: Number(f.at.value) })
+    showOut(r); toast('结算已办理：账差 ' + (r.adjustment?.deltaMJ ?? '') + ' MJ'); refresh()
+  } catch (err) { showOut({ error: err.message }); toast(err.message, true) }
+})
+$('#planForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); const f = e.target
+  try {
+    const r = await api('/api/plans/switch', { device: f.device.value, target: f.target.value, cmdId: f.cmdId.value, issuedAt: Number(f.issuedAt.value), mode: 'additive' })
+    showOut(r); toast(`切换规划结论：${r.decision}`)
+  } catch (err) { showOut({ error: err.message }); toast(err.message, true) }
+})
+
+refresh()
+setInterval(refresh, 8000)
+</script>
+</body>
+</html>
